@@ -24,18 +24,30 @@ if command -v pacmd &> /dev/null; then
     done
 fi
 
-triggerReimageScript="trigger-reimage.sh"
-triggerReimageScriptSourcePath="/home/<USER NAME>/custom-scripts/virtual-machine-manager/"$triggerReimageScript""
-triggerReimageScriptDestinationPath="/home/<USER NAME>/"$triggerReimageScript""
-cp "$triggerReimageScriptSourcePath" "$triggerReimageScriptDestinationPath"
-chmod +x "$triggerReimageScriptDestinationPath"
+runCommandFileBaseName="run-command"
+runCommandScriptSourcePath="/home/<USER NAME>/custom-scripts/$runCommandFileBaseName.sh"
+runCommandScriptDestinationPath="/etc/local.d/$runCommandFileBaseName.start"
+doas cp "$runCommandScriptSourcePath" "$runCommandScriptDestinationPath"
+
+triggerCommandScript="trigger-command.sh"
+triggerCommandScriptSourcePath="/home/<USER NAME>/custom-scripts/"$triggerCommandScript""
+triggerCommandScriptDestinationPath="/home/<USER NAME>/"$triggerCommandScript""
+cp "$triggerCommandScriptSourcePath" "$triggerCommandScriptDestinationPath"
+chmod +x "$triggerCommandScriptDestinationPath"
 
 triggerReimageScriptLauncher="trigger-reimage.desktop" 
-triggerReimageScriptLauncherSourcePath="/home/<USER NAME>/custom-scripts/virtual-machine-manager/"$triggerReimageScriptLauncher""
+triggerReimageScriptLauncherSourcePath="/home/<USER NAME>/custom-scripts/"$triggerReimageScriptLauncher""
 triggerReimageScriptLauncherDestinationPath="/home/<USER NAME>/Desktop/"$triggerReimageScriptLauncher""
 cp "$triggerReimageScriptLauncherSourcePath" "$triggerReimageScriptLauncherDestinationPath"
 chmod +x "$triggerReimageScriptLauncherDestinationPath"
 gio set -t string "$triggerReimageScriptLauncherDestinationPath" metadata::xfce-exe-checksum "$(sha256sum /home/<USER NAME>/Desktop/trigger-reimage.desktop | awk '{print $1}')"
+
+triggerUpdateScriptLauncher="trigger-update.desktop" 
+triggerUpdateScriptLauncherSourcePath="/home/<USER NAME>/custom-scripts/"$triggerUpdateScriptLauncher""
+triggerUpdateScriptLauncherDestinationPath="/home/<USER NAME>/Desktop/"$triggerUpdateScriptLauncher""
+cp "$triggerUpdateScriptLauncherSourcePath" "$triggerUpdateScriptLauncherDestinationPath"
+chmod +x "$triggerUpdateScriptLauncherDestinationPath"
+gio set -t string "$triggerUpdateScriptLauncherDestinationPath" metadata::xfce-exe-checksum "$(sha256sum /home/<USER NAME>/Desktop/trigger-update.desktop | awk '{print $1}')"
 
 launchCustomizationScriptPath="/home/<USER NAME>/.config/autostart/launch-customize-virtual-machine-manager-alpine-linux-xfce-installation-script.desktop"
 if [ -f  "$launchCustomizationScriptPath" ]

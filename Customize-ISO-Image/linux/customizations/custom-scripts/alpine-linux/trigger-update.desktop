@@ -1,0 +1,8 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Update
+Comment=Signals host to update this machine
+Exec=/home/<USER NAME>/trigger-command.sh update
+Icon=utilities-terminal
+Terminal=true

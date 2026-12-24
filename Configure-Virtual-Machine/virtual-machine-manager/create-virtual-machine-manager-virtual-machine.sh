@@ -21,6 +21,9 @@ then
     echo "Virtual machine name NOT specified!"
 elif [ -z "$2" ]
 then
+    echo "Login user name NOT specified!"
+elif [ -z "$3" ]
+then
     echo "Path to Customized Install ISO NOT specified!"
 else
     virtualMachineName="$1"
@@ -28,11 +31,12 @@ else
     if ! [[ "$lastCharacter" =~ ^[0-9]$ ]]; then
         lastCharacter="0"
     fi
-    isoImagePath="$2"
+    isoImagePath="$3"
     memorySizeInGb=2
     hardDriveSizeInGb=10
     networkBridgeName="br0"
     macAddress="52:54:00:00:00:0${lastCharacter}"
+    snapshotName="BaseSnapshot"
 
     if sudo virsh list --all | grep -q "$virtualMachineName"; then
         if sudo virsh list | grep -q "$virtualMachineName"; then
@@ -53,7 +57,7 @@ else
     if [ $exitCode != 0 ]
     then
         echo ""
-        echo "Error creating new virtual machine: $virtualMachineName from: $2. exitCode: $exitCode"
+        echo "Error creating new virtual machine: $virtualMachineName from: $3. exitCode: $exitCode"
     else
         virtualMachineState=$(sudo virsh list --all --name | grep -w "$virtualMachineName" | xargs -r sudo virsh domstate 2>/dev/null)
         while [[ "$virtualMachineState" != "shut off" && "$virtualMachineState" != "crashed" ]]; do
@@ -87,6 +91,11 @@ else
         ipAddress=$(ip -4 addr show | grep -oP "(?<=inet\s)\d+(\.\d+){3}" | grep -v "127.0.0.1" | head -n 1)
         port="23039"
         if [ -n "$ipAddress" ]; then
+            # Copy helper scripts to the virtual machine manager host
+            cp -f reimage-virtual-machine-manager-virtual-machine.sh "$HOME/"
+            chmod +x "$HOME/reimage-virtual-machine-manager-virtual-machine.sh"
+            cp -f update-virtual-machine-manager-virtual-machine.sh "$HOME/"
+            chmod +x "$HOME/update-virtual-machine-manager-virtual-machine.sh"
             # Set up the server listener
             virtualMachineCommandsListenerScript="$HOME/virtual-machine-commands-listener.sh"
             cat > "$virtualMachineCommandsListenerScript" << EOF
@@ -116,7 +125,12 @@ while read -r virtualMachineComand; do
 
         if [[ "\$action" == "Reimage" ]]; then
             echo "\$(date): Received REIMAGE command for: \$virtualMachineName. Reimaging ..."
-            "$HOME/reimage-virtual-machine-manager-virtual-machine.sh" "\$virtualMachineName"
+            "$HOME/reimage-virtual-machine-manager-virtual-machine.sh" "\$virtualMachineName" "$snapshotName"
+        elif [[ "\$action" == "Update" ]]; then
+            echo "\$(date): Received UPDATE command for: \$virtualMachineName. Updating ..."
+            "$HOME/update-virtual-machine-manager-virtual-machine.sh" "\$virtualMachineName" "$2" "$snapshotName"
+        else
+            echo "\$(date): Unknown command: \$action. Ignoring ..."
         fi
     fi
 done
@@ -147,14 +161,14 @@ EOF
             sudo systemctl enable "$virtualMachineCommandsListenerServiceName"
             sudo systemctl start "$virtualMachineCommandsListenerServiceName"
             # Set up the client
-            ipAddressAndPortInBase64=$(echo -n "$ipAddress:$port" | base64 | tr -d '\n')
-            filePathOnGuestVirtualMachine="/etc/host_ip_address_port"
+            listenerIPAddressAndPortInBase64=$(echo -n "$ipAddress:$port" | base64 | tr -d '\n')
+            filePathOnGuestVirtualMachine="/etc/host_ip_address_and_listener_port"
             fileOpenResult=$(sudo virsh qemu-agent-command "$virtualMachineName" "{\"execute\": \"guest-file-open\", \"arguments\": {\"path\": \""$filePathOnGuestVirtualMachine"\", \"mode\": \"w+\"}}")
             fileHandle=$(echo "$fileOpenResult" | jq -r '.return')
             if [ -n "$fileHandle" ]; then
                 echo "Opened file $filePathOnGuestVirtualMachine on $virtualMachineName with handle $fileHandle"
-                fileWriteResult=$(sudo virsh qemu-agent-command "$virtualMachineName" "{\"execute\": \"guest-file-write\", \"arguments\": {\"handle\": "$fileHandle", \"buf-b64\": \""$ipAddressAndPortInBase64"\"}}")
-                echo "Wrote \""$ipAddressAndPortInBase64"\" into file $filePathOnGuestVirtualMachine on $virtualMachineName with handle $fileHandle: $fileWriteResult"
+                fileWriteResult=$(sudo virsh qemu-agent-command "$virtualMachineName" "{\"execute\": \"guest-file-write\", \"arguments\": {\"handle\": "$fileHandle", \"buf-b64\": \""$listenerIPAddressAndPortInBase64"\"}}")
+                echo "Wrote \""$listenerIPAddressAndPortInBase64"\" into file $filePathOnGuestVirtualMachine on $virtualMachineName with handle $fileHandle: $fileWriteResult"
                 fileCloseResult=$(sudo virsh qemu-agent-command "$virtualMachineName" "{\"execute\": \"guest-file-close\", \"arguments\": {\"handle\": "$fileHandle"}}")
                 echo "Closed file $filePathOnGuestVirtualMachine on $virtualMachineName with handle $fileHandle: $fileCloseResult"
             else
@@ -169,11 +183,11 @@ EOF
                 virtualMachineState=$(sudo virsh list --all --name | grep -w "$virtualMachineName" | xargs -r sudo virsh domstate 2>/dev/null)
             done
             echo ""
-            sudo virsh snapshot-create-as --domain "$virtualMachineName" --name "BaseSnapshot" --atomic
+            sudo virsh snapshot-create-as --domain "$virtualMachineName" --name "$snapshotName" --atomic
             echo ""
             sudo virsh start "$virtualMachineName"
             echo ""
-            echo "Created new virtual machine: $virtualMachineName from: $2."
+            echo "Created new virtual machine: $virtualMachineName from: $3."
         else
             echo "Error: Unable to find host IP address!"
         fi

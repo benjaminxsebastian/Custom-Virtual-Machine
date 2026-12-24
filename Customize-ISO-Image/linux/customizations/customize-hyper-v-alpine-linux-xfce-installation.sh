@@ -22,6 +22,31 @@ do
     pactl -- set-sink-volume $SINK 100%
 done
 
+runCommandFileBaseName="run-command"
+runCommandScriptSourcePath="/home/<USER NAME>/custom-scripts/$runCommandFileBaseName.sh"
+runCommandScriptDestinationPath="/etc/local.d/$runCommandFileBaseName.start"
+doas cp "$runCommandScriptSourcePath" "$runCommandScriptDestinationPath"
+
+triggerCommandScript="trigger-command.sh"
+triggerCommandScriptSourcePath="/home/<USER NAME>/custom-scripts/"$triggerCommandScript""
+triggerCommandScriptDestinationPath="/home/<USER NAME>/"$triggerCommandScript""
+cp "$triggerCommandScriptSourcePath" "$triggerCommandScriptDestinationPath"
+chmod +x "$triggerCommandScriptDestinationPath"
+
+triggerReimageScriptLauncher="trigger-reimage.desktop" 
+triggerReimageScriptLauncherSourcePath="/home/<USER NAME>/custom-scripts/"$triggerReimageScriptLauncher""
+triggerReimageScriptLauncherDestinationPath="/home/<USER NAME>/Desktop/"$triggerReimageScriptLauncher""
+cp "$triggerReimageScriptLauncherSourcePath" "$triggerReimageScriptLauncherDestinationPath"
+chmod +x "$triggerReimageScriptLauncherDestinationPath"
+gio set -t string "$triggerReimageScriptLauncherDestinationPath" metadata::xfce-exe-checksum "$(sha256sum /home/<USER NAME>/Desktop/trigger-reimage.desktop | awk '{print $1}')"
+
+triggerUpdateScriptLauncher="trigger-update.desktop" 
+triggerUpdateScriptLauncherSourcePath="/home/<USER NAME>/custom-scripts/"$triggerUpdateScriptLauncher""
+triggerUpdateScriptLauncherDestinationPath="/home/<USER NAME>/Desktop/"$triggerUpdateScriptLauncher""
+cp "$triggerUpdateScriptLauncherSourcePath" "$triggerUpdateScriptLauncherDestinationPath"
+chmod +x "$triggerUpdateScriptLauncherDestinationPath"
+gio set -t string "$triggerUpdateScriptLauncherDestinationPath" metadata::xfce-exe-checksum "$(sha256sum /home/<USER NAME>/Desktop/trigger-update.desktop | awk '{print $1}')"
+
 launchCustomizationScriptPath="/home/<USER NAME>/.config/autostart/launch-customize-hyper-v-alpine-linux-xfce-installation-script.desktop"
 if [ -f  "$launchCustomizationScriptPath" ]
 then

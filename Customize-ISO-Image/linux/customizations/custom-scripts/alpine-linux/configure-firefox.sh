@@ -26,10 +26,10 @@ while [ "$firefoxFiles" -le "30" ]; do
   firefoxFolder=`grep -i "default-release" .config/mozilla/firefox/installs.ini | cut -d '=' -f 2`
   firefoxFiles=`find "/home/<USER NAME>/.config/mozilla/firefox/$firefoxFolder" -maxdepth 1 -type f | wc -l`
 done
-sleep 3
+sleep 5
 killall firefox
 echo 'user_pref("browser.startup.homepage", "https://www.google.com");' > "/home/<USER NAME>/user.js"
 mv -v -f "/home/<USER NAME>/user.js" /home/<USER NAME>/.config/mozilla/firefox/*.default-release
 firefox &
-sleep 10
+sleep 15
 killall firefox

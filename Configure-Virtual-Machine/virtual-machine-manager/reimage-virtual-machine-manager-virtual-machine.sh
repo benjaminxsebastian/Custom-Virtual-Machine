@@ -1,4 +1,6 @@
-# Copyright 2025 Benjamin Sebastian
+#!/bin/bash
+
+# Copyright 2023 Benjamin Sebastian
 # 
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -12,5 +14,19 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-#apk update
-#apk upgrade
+echo ""
+
+if [ -z "$1" ]
+then
+    echo "Virtual machine name NOT specified!"
+elif [ -z "$2" ]
+then
+    echo "Snapshot name NOT specified!"
+else
+    virtualMachineName="$1"
+    snapshotName="$2"
+
+    sudo virsh destroy "$virtualMachineName" --graceful
+    sudo virsh snapshot-revert --domain "$virtualMachineName" --snapshotname "$snapshotName"
+    sudo virsh start "$virtualMachineName"
+fi

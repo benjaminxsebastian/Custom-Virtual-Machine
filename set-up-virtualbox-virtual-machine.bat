@@ -74,5 +74,5 @@ SETLOCAL ENABLEDELAYEDEXPANSION
             SET hardDriveSizeInGb=10
         )
     )
-    CALL %~dp0Configure-Virtual-Machine\virtualbox\create-virtualbox-virtual-machine.bat "%~1" "%~8" !memorySizeInGb! !hardDriveSizeInGb! "!audioDriver!" "!audioController!" "!destinationCustomIsoImagePath!"
+    CALL "%~dp0\Configure-Virtual-Machine\virtualbox\create-virtualbox-virtual-machine.bat" "%~1" "%~8" !memorySizeInGb! !hardDriveSizeInGb! "!audioDriver!" "!audioController!" "%~4" "%~5" "!destinationCustomIsoImagePath!"
 ENDLOCAL

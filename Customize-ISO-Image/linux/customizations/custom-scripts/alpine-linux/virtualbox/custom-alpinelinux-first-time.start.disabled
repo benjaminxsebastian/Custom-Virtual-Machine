@@ -45,7 +45,6 @@ setup-desktop xfce
 sed -i 's/#autologin-user=/autologin-user=<USER NAME>/g' "/etc/lightdm/lightdm.conf"
 sed -i 's/#user-session=default/user-session=xfce/g' "/etc/lightdm/lightdm.conf"
 
-mv -v -f "/etc/local.d/update.start.disabled" "/etc/local.d/update.start"
 mv -v -f "/etc/local.d/custom-alpinelinux-first-time.start" "/etc/local.d/custom-alpinelinux-first-time.start.disabled"
 
 apk update
@@ -70,6 +69,8 @@ chmod +x /home/<USER NAME>/customize-*-installation.sh
 cp -v -f /home/customizations/launch-customize-virtualbox-alpine-linux-xfce-installation-script.desktop /home/<USER NAME>/.config/autostart
 EOF
 
+
+apk add socat
 
 echo 'permit nopass <USER NAME> as root' >> "/etc/doas.d/doas.conf"
 

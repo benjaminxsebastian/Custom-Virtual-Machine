@@ -32,6 +32,14 @@ IF [%invalidArgument%] NEQ [] (
 )
 
 SETLOCAL ENABLEDELAYEDEXPANSION
+    SET "sshDir=%USERPROFILE%\.ssh"
+    IF NOT EXIST "!sshDir!" (
+        MKDIR "!sshDir!"
+    )
+    SET "sshPrivateKey=!sshDir!\id_ed25519"
+    IF NOT EXIST "!sshPrivateKey!" (
+        ssh-keygen -t ed25519 -N "" -f "!sshPrivateKey!"
+    )
     SET isoBaseName=
     FOR /F "usebackq delims==" %%P IN (`WSL eval "basename !%~2! .iso"`) DO (
         SET "isoBaseName=%%P"
@@ -66,7 +74,10 @@ SETLOCAL ENABLEDELAYEDEXPANSION
             ECHO Unsupported Linux type!
             EXIT /B 1
         )
+        SET "authorizedKeysFilePath=%~dp0Customize-ISO-Image\linux\customizations\custom-scripts\alpine-linux\hyper-v\authorized_keys"
+        COPY /Y "!sshPrivateKey!.pub" "!authorizedKeysFilePath!"
         CALL WSL bash -c "sudo apt install -y dos2unix; dos2unix !currentDirectoryPath!Customize-ISO-Image/iso-utilities/alpine-linux/*.sh; dos2unix !currentDirectoryPath!Customize-ISO-Image/iso-utilities/debian/*.sh; dos2unix !currentDirectoryPath!Customize-ISO-Image/linux/*.sh; dos2unix !currentDirectoryPath!Customize-ISO-Image/linux/customizations/*.sh; dos2unix !currentDirectoryPath!Customize-ISO-Image/linux/customizations/custom-scripts/*.sh; dos2unix !currentDirectoryPath!Customize-ISO-Image/linux/customizations/custom-scripts/alpine-linux/*.sh; dos2unix !currentDirectoryPath!Customize-ISO-Image/linux/customizations/custom-scripts/alpine-linux/hyper-v/*.sh; dos2unix !currentDirectoryPath!Customize-ISO-Image/linux/customizations/custom-scripts/alpine-linux/virtualbox/*.sh; dos2unix !currentDirectoryPath!Customize-ISO-Image/linux/customizations/custom-scripts/debian/*.sh; dos2unix !currentDirectoryPath!Customize-ISO-Image/linux/customizations/custom-scripts/debian/hyper-v/*.sh; dos2unix !currentDirectoryPath!Customize-ISO-Image/linux/customizations/custom-scripts/debian/virtualbox/*.sh; dos2unix !currentDirectoryPath!Customize-ISO-Image/linux/customizations/preseed/*; dos2unix !currentDirectoryPath!Customize-ISO-Image/linux/customizations/nocloud/*; dos2unix !currentDirectoryPath!Customize-ISO-Image/linux/customizations/startup-scripts/*; !currentDirectoryPath!Customize-ISO-Image/linux/!scriptName! \"%~1\" \"%~2\" \"!temporaryDirectoryPath!\" \"%~4\" \"%~5\" \"%~6\" \"%~7\" \"%~8\" \"%~9\""
+        DEL /F "!authorizedKeysFilePath!"
     )
     IF !ERRORLEVEL! NEQ 0 EXIT /B
     SET memorySizeInGb=4
@@ -79,5 +90,5 @@ SETLOCAL ENABLEDELAYEDEXPANSION
             SET hardDriveSizeInGb=10
         )
     )
-    CALL %~dp0\Configure-Virtual-Machine\hyper-v\create-hyper-v-virtual-machine.bat "%~1" "%~3" !memorySizeInGb! !hardDriveSizeInGb! "!destinationCustomIsoImagePath!"
+    CALL "%~dp0\Configure-Virtual-Machine\hyper-v\create-hyper-v-virtual-machine.bat" "%~1" "%~3" !memorySizeInGb! !hardDriveSizeInGb! "%~4" "!sshPrivateKey!" "!destinationCustomIsoImagePath!"
 ENDLOCAL

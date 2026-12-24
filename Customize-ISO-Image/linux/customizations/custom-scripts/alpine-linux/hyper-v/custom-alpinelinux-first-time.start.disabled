@@ -42,7 +42,6 @@ setup-desktop xfce
 sed -i 's/#autologin-user=/autologin-user=<USER NAME>/g' "/etc/lightdm/lightdm.conf"
 sed -i 's/#user-session=default/user-session=xfce/g' "/etc/lightdm/lightdm.conf"
 
-mv -v -f "/etc/local.d/update.start.disabled" "/etc/local.d/update.start"
 mv -v -f "/etc/local.d/custom-alpinelinux-first-time.start" "/etc/local.d/custom-alpinelinux-first-time.start.disabled"
 
 # Setup pulseaudio-dev build packages
@@ -83,6 +82,10 @@ abuild build
 abuild rootpkg
 cp $pulseaudioSourceDirectoryPath/output/config.h $pulseaudioSourceDirectoryPath
 
+mkdir -p /home/<USER NAME>/.ssh
+cp -v -f /home/customizations/custom-scripts/hyper-v/authorized_keys /home/<USER NAME>/.ssh/authorized_keys
+rm -f /home/customizations/custom-scripts/hyper-v/authorized_keys
+
 mkdir -p /home/<USER NAME>/.config/autostart
 cp -v -f /usr/share/applications/firefox.desktop /home/<USER NAME>/.config/autostart
 
@@ -98,6 +101,9 @@ EOF
 
 source "/home/<USER NAME>/custom-scripts/install-pulseaudio.sh" "$pulseaudioSourceDirectoryPath"
 bash "/home/<USER NAME>/custom-scripts/hyper-v/setup-remote-desktop.sh" "<USER PASSWORD>" "<SHARE NAME>" "<SHARE USER NAME>" "<SHARE USER PASSWORD>" "<SHARE USER DOMAIN>"
+
+source "/home/<USER NAME>/custom-scripts/install-tailscale.sh"
+apk add socat
 
 echo 'permit nopass <USER NAME> as root' >> "/etc/doas.d/doas.conf"
 

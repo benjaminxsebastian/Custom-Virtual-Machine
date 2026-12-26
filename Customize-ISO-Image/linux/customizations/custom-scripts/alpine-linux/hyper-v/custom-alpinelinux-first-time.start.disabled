@@ -33,6 +33,9 @@ rc-service hv_vss_daemon start
 rc-update add hv_fcopy_daemon
 rc-update add hv_kvp_daemon
 rc-update add hv_vss_daemon
+apk add fuse3
+modprobe fuse
+echo "fuse" >> /etc/modules
 
 setup-ntp chrony
 setup-ntp none

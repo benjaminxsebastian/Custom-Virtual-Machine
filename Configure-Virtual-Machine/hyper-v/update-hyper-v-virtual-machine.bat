@@ -58,7 +58,7 @@ SETLOCAL ENABLEDELAYEDEXPANSION
 
     SET "sshConnectionStatusLog=!scriptsDirectory!\ssh-connection-status.log"
 
-    touch "!sshConnectionStatusLog!"
+    DEL /F "!sshConnectionStatusLog!"
 :SendUpdateCommand
     !hvcBinary! ssh -i "!scriptsDirectory!\ssh\!sshPrivateKeyFileName!" -o StrictHostKeyChecking=off -v !loginUserName!@!virtualMachineName! "exit" >> "!sshConnectionStatusLog!" 2>&1
     IF !ERRORLEVEL! NEQ 0 (

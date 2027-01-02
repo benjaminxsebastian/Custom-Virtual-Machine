@@ -33,32 +33,40 @@ SETLOCAL ENABLEDELAYEDEXPANSION
     SET "snapshotName=%~5"
 
     CALL "!scriptsDirectory!\reimage-virtualbox-virtual-machine.bat" "!virtualMachineName!" "!snapshotName!"
-    TIMEOUT /T 180
-
-:RunUpdate
-    ECHO "Updating virtual machine: !virtualMachineName! ..."
-    VBoxManage guestcontrol "!virtualMachineName!" run --exe "/bin/sh" --username="%~3" --password="%~4" --wait-stdout --wait-stderr -- -c "echo --update > /home/%~3/host_command"
     TIMEOUT /T 5
-    VBoxManage controlvm "!virtualMachineName!" reboot
+
+:SendUpdateCommand
+    VBoxManage guestcontrol "!virtualMachineName!" run --exe "/bin/true" --username="%~3" --password="%~4" -- /bin/true >NUL 2>&1
+    IF !ERRORLEVEL! NEQ 0 (
+        TIMEOUT /T 5 /NOBREAK >NUL
+        GOTO SendUpdateCommand
+    )
+    TIMEOUT /T 2
+    ECHO "Updating virtual machine: !virtualMachineName! ..."
+    VBoxManage guestcontrol "!virtualMachineName!" run --exe "/bin/sh" --username="%~3" --password="%~4" --wait-stdout --wait-stderr -- -c "echo --update > /home/%~3/host_command && sync" --/bin/sh
+    TIMEOUT /T 5
+    VBoxManage controlvm "!virtualMachineName!" poweroff
+    TIMEOUT /T 3
+    VBoxManage startvm "!virtualMachineName!"
 
     SET attempt=0
-:CheckForRunningVirtualMachineAfterReimaging
+:CheckForRunningVirtualMachineAfterUpdating
     FOR /F "usebackq delims==" %%R IN (`VBoxManage list runningvms`) DO (
         FOR /F "tokens=1 delims= " %%T IN ("%%R") DO (
             SET "running=%%T"
-            SET "running=!running:%~1=!"
+            SET "running=!running:%virtualMachineName%=!"
             IF [!running!] EQU [""] (
                 SET attempt=0
-                TIMEOUT /T 120
-                GOTO CheckForRunningVirtualMachineAfterReimaging
+                TIMEOUT /T 60
+                GOTO CheckForRunningVirtualMachineAfterUpdating
             )
         )
     )
     IF !attempt! LSS 2 (
         SET /A attempt=!attempt!+1
         TIMEOUT /T 10
-        GOTO CheckForRunningVirtualMachineAfterReimaging
-    ) ELSe (
+        GOTO CheckForRunningVirtualMachineAfterUpdating
+    ) ELSE (
         VBoxManage snapshot "!virtualMachineName!" take "!snapshotName!"
         TIMEOUT /T 5
         VBoxManage startvm "!virtualMachineName!"

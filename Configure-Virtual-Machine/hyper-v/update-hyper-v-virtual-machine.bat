@@ -73,7 +73,7 @@ SETLOCAL ENABLEDELAYEDEXPANSION
     POWERSHELL -Command "Restart-VM -Name !virtualMachineName! -Force -Confirm:$false"
 
     SET attempt=0
-:CheckForRunningVirtualMachineAfterReimaging
+:CheckForRunningVirtualMachineAfterUpdating
     FOR /F "usebackq delims==" %%R IN (`POWERSHELL -Command "Get-VM | where {$_.State -eq 'Running'} | select Name"`) DO (
         FOR /F "tokens=1 delims= " %%T IN ("%%R") DO (
             SET "running=%%T"
@@ -81,14 +81,14 @@ SETLOCAL ENABLEDELAYEDEXPANSION
             IF ["!running!"] EQU [""] (
                 SET attempt=0
                 TIMEOUT /T 120
-                GOTO CheckForRunningVirtualMachineAfterReimaging
+                GOTO CheckForRunningVirtualMachineAfterUpdating
             )
         )
     )
     IF !attempt! LSS 2 (
         SET /A attempt=!attempt!+1
         TIMEOUT /T 10
-        GOTO CheckForRunningVirtualMachineAfterReimaging
+        GOTO CheckForRunningVirtualMachineAfterUpdating
     ) ELSE (
         POWERSHELL -Command "Set-VMDvdDrive -VMName !virtualMachineName! -ControllerNumber 0 -ControllerLocation 1 -Path $null"
         POWERSHELL -Command "Checkpoint-VM -Name !virtualMachineName! -SnapshotName '!snapshotName!'"

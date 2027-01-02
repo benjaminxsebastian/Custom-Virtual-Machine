@@ -28,9 +28,11 @@ SETLOCAL ENABLEDELAYEDEXPANSION
     SET "virtualMachineName=%~1"
     SET "snapshotName=%~2"
 
-    VBoxManage controlvm "$virtualMachineName" poweroff
-    VBoxManage snapshot "$virtualMachineName" restore "$snapshotName"
-    VBoxManage startvm "$virtualMachineName"
+    VBoxManage controlvm "!virtualMachineName!" poweroff
+    TIMEOUT /T 3
+    VBoxManage snapshot "!virtualMachineName!" restore "!snapshotName!"
+    TIMEOUT /T 5
+    VBoxManage startvm "!virtualMachineName!"
 
 :End
 

@@ -158,8 +158,9 @@ SETLOCAL ENABLEDELAYEDEXPANSION
     )
     SCHTASKS /Create /TN "VirtualMachineCommandsListener" /TR "'C:\Program Files (x86)\Nmap\ncat.exe' -l -k -p !listenerPort! -e !virtualMachineCommandsListenerScript!" /SC ONSTART /RU SYSTEM /RL HIGHEST /F
     SCHTASKS /Run /TN "VirtualMachineCommandsListener"
-    VBoxManage guestcontrol "!virtualMachineName!" run --exe "/bin/sh" --username="%~7" --password="%~8" --wait-stdout --wait-stderr -- -c "echo !listenerPort! > /var/tmp/host_listener_port"
     TIMEOUT /T 5
+    VBoxManage guestcontrol "!virtualMachineName!" run --exe "/bin/sh" --username="%~7" --password="%~8" --wait-stdout --wait-stderr -- -c "echo !listenerPort! > /var/tmp/host_listener_port"
+    TIMEOUT /T 3
     VBoxManage controlvm !virtualMachineName! shutdown --force
 
 :CheckForRunningVirtualMachineAfterFourthShutdown
